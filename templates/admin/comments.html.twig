@@ -1,0 +1,61 @@
+{% extends 'home.html.twig' %}
+
+{% block title %}Administration - Commentaires{% endblock %}
+
+{% block main %}
+    <h1 class="mb-4">Modération des commentaires</h1>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Auteur</th>
+                    <th>Article</th>
+                    <th>Contenu</th>
+                    <th>État</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comm in filCommentaires %}
+                    <tr>
+                        <td>{{ comm.id }}</td>
+                        <td>{{ comm.auteur }}</td>
+                        <td>
+                            <a href="{{ path('article_show', {id: comm.article.id}) }}">
+                                {{ comm.article.titre }}
+                            </a>
+                        </td>
+                        <td>{{ comm.contenu|slice(0, 60) ~ (comm.contenu|length > 60 ? '...' : '') }}</td>
+                        <td>
+                            {% if comm.publie %}
+                                <span class="badge bg-success">Visible</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Masqué</span>
+                            {% endif %}
+                        </td>
+                        <td class="d-flex gap-2">
+                            <form method="post" action="{{ path('bo_commentaire_basculer', {id: comm.id}) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('bascule_comm_' ~ comm.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                    {{ comm.publie ? 'Dépublier' : 'Publier' }}
+                                </button>
+                            </form>
+                            <form method="post"
+                                  action="{{ path('bo_commentaire_suppr', {id: comm.id}) }}"
+                                  onsubmit="return confirm('Supprimer ce commentaire ?');">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('suppr_comm_' ~ comm.id) }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Aucun commentaire à modérer.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

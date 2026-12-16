@@ -1,0 +1,13 @@
+{% extends 'home.html.twig' %}
+
+{% block title %}Modifier {{ article.titre }}{% endblock %}
+
+{% block main %}
+    <h1 class="mb-4">Modifier l'article : {{ article.titre }}</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit" class="btn btn-warning mt-3">Mettre à jour</button>
+        <a href="{{ path('article_show', {id: article.id}) }}" class="btn btn-outline-secondary mt-3">Annuler</a>
+    {{ form_end(form) }}
+{% endblock %}

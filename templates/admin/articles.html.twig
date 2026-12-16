@@ -1,0 +1,54 @@
+{% extends 'home.html.twig' %}
+
+{% block title %}Administration - Articles{% endblock %}
+
+{% block main %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Gestion des articles</h1>
+        <a href="{{ path('article_new') }}" class="btn btn-success">Nouvel article</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Titre</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in catalogue %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.titre }}</td>
+                        <td>{{ item.date|date('d/m/Y H:i') }}</td>
+                        <td>
+                            {% if item.publie %}
+                                <span class="badge bg-success">Publié</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Brouillon</span>
+                            {% endif %}
+                        </td>
+                        <td class="d-flex gap-2">
+                            <a href="{{ path('article_show', {id: item.id}) }}" class="btn btn-sm btn-outline-primary">Voir</a>
+                            <a href="{{ path('article_edit', {id: item.id}) }}" class="btn btn-sm btn-warning">Modifier</a>
+                            <form method="post"
+                                  action="{{ path('bo_article_suppr', {id: item.id}) }}"
+                                  onsubmit="return confirm('Supprimer cet article ?');">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('suppr_art_bo_' ~ item.id) }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Aucun article enregistré.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'home.html.twig' %}
+
+{% block title %}Accueil - MySymfonyApp{% endblock %}
+
+{% block main %}
+    <div class="p-4 mb-4 bg-light rounded-3 shadow-sm">
+        <h1 class="display-5 fw-bold">Bienvenue sur MySymfonyApp</h1>
+        <p class="lead mb-0">Découvrez nos dernières publications et participez aux discussions.</p>
+    </div>
+
+    <h2 class="mb-3">Derniers articles publiés</h2>
+    <div class="row g-4">
+        {% for papier in derniersArticles %}
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    {% if papier.image %}
+                        <img src="{{ asset('uploads/articles/' ~ papier.image) }}"
+                            class="card-img-top"
+                            alt="{{ papier.titre }}"
+                            style="height: 180px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ papier.titre }}</h5>
+                        {% if papier.category %}
+                            <span class="badge bg-info text-dark mb-2">{{ papier.category.nom }}</span>
+                        {% endif %}
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            Publié le {{ papier.date|date('d/m/Y') }}
+                        </h6>
+                        <p class="card-text">
+                            {{ papier.texte|slice(0, 120) ~ (papier.texte|length > 120 ? '...' : '') }}
+                        </p>
+                        <a href="{{ path('article_show', {id: papier.id}) }}" class="btn btn-outline-primary mt-auto">
+                            Lire la suite
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">Aucun article publié pour le moment.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

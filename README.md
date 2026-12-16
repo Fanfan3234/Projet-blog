@@ -1,60 +1,60 @@
-# Symfony Docker
+# MySymfonyApp — TP Symfony 8 (IUT de Calais)
+Projet réalisé dans le cadre de mes cours, le but était d'y apprendre à developper un blog avec ses différentes possibilités via Symfony avec une architecture CRUD. Le projet a été relié à une bdd postgresql hébergée sur docker durant sa réalisation (Non diffusée par souci de confidentialité.).
 
-A [Docker](https://www.docker.com/)-based installer and runtime for the [Symfony](https://symfony.com) web framework,
-with [FrankenPHP](https://frankenphp.dev) and [Caddy](https://caddyserver.com/) inside!
 
-Coding-agents ready: ships with a [Dev Container](https://containers.dev/) and a [one-page guide](docs/agents.md)
-to run [OpenCode](https://opencode.ai), [Claude Code](https://claude.ai/claude-code), or any AI coding assistant,
-against a local or a remote model, with an optional network sandbox.
+Application web de publication développée avec **Symfony 8.1**, **PHP 8.4**, **Doctrine ORM**, **Bootstrap 5.3** et **Docker (FrankenPHP)**.
 
-![CI](https://github.com/dunglas/symfony-docker/workflows/CI/badge.svg)
+## Prérequis
 
-## Getting Started
+- Docker Desktop ou Docker Engine + Docker Compose v2.10+
 
-1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
-2. Run `docker compose build --pull --no-cache` to build fresh images
-3. Run `docker compose up --wait` to set up and start a fresh Symfony project
-4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
-5. Run `docker compose down --remove-orphans` to stop the Docker containers.
+## Installation et démarrage
 
-## Features
+1. **Construire et démarrer les conteneurs :**
+   ```bash
+   docker compose build --pull
+   docker compose up --wait
+   ```
 
-- Production, development and CI ready
-- Just 1 service by default
-- Super-readable configuration
-- Blazing-fast performance thanks to [the worker mode of FrankenPHP](https://frankenphp.dev/docs/worker/)
-- [Installation of extra Docker Compose services](docs/extra-services.md) with Symfony Flex
-- Automatic HTTPS (in dev and prod)
-- HTTP/3 and [Early Hints](https://symfony.com/blog/new-in-symfony-6-3-early-hints) support
-- Real-time messaging thanks to a built-in [Mercure hub](https://symfony.com/doc/current/mercure.html)
-- [Vulcain](https://vulcain.rocks) support
-- Native [XDebug](docs/xdebug.md) integration
-- [Hot Reloading](https://frankenphp.dev/docs/hot-reload/)
-- [Dev Container](https://containers.dev/) support
-- [AI coding agents](docs/agents.md) with an optional network sandbox
-- Rootless, slim production image
+2. **Appliquer les migrations de la base de données :**
+   ```bash
+   docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
+   ```
 
-**Enjoy!**
+3. **Accéder à l'application :**
+   - Ouvrir `https://localhost` (ou `http://localhost`) dans le navigateur et accepter le certificat TLS local si demandé.
 
-## Docs
+4. **Arrêter les conteneurs :**
+   ```bash
+   docker compose down --remove-orphans
+   ```
 
-1. [Options available](docs/options.md)
-2. [Using Symfony Docker with an existing project](docs/existing-project.md)
-3. [Support for extra services](docs/extra-services.md)
-4. [Deploying in production](docs/production.md)
-5. [Debugging with Xdebug](docs/xdebug.md)
-6. [TLS Certificates](docs/tls.md)
-7. [Using MySQL instead of PostgreSQL](docs/mysql.md)
-8. [Using Alpine Linux instead of Debian](docs/alpine.md)
-9. [Using a Makefile](docs/makefile.md)
-10. [Updating the template](docs/updating.md)
-11. [Troubleshooting](docs/troubleshooting.md)
-12. [Using AI coding agents](docs/agents.md)
+## Restaurer la base de données fournie
 
-## License
+Pour importer directement les données de démonstration (articles, catégories, commentaires, comptes) au lieu de partir d'une base vide :
 
-Symfony Docker is available under the MIT License.
+```bash
+docker compose exec -T database psql -U app -d app < database_dump.sql
 
-## Credits
 
-Created by [Kévin Dunglas](https://dunglas.dev), co-maintained by [Maxime Helias](https://twitter.com/maxhelias) and sponsored by [Les-Tilleuls.coop](https://les-tilleuls.coop).
+## Comptes et gestion des rôles
+
+L'application gère une hiérarchie de rôles (`ROLE_USER`, `ROLE_ARTICLE_ADMIN`, `ROLE_COMM_ADMIN`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN`).
+
+- **Accès Super Administrateur (démonstration) :**
+  Inscrivez un utilisateur via `/register` avec l'adresse **`admin@test.fr`**. Ce compte reçoit automatiquement le rôle `ROLE_SUPER_ADMIN` afin de pouvoir accéder à `/admin/users` et attribuer les rôles aux autres utilisateurs inscrits.
+
+## Fonctionnalités et routes principales
+
+- **Accueil (`/`, `/home`) :** Aperçu des 3 derniers articles publiés.
+- **Articles (`/article/list`, `/article/new`, `/article/show/{id}`, `/article/edit/{id}`) :** Consultation publique des articles publiés, création (utilisateurs connectés) et suppression sécurisée en `POST` + CSRF (`ROLE_ARTICLE_ADMIN`).
+- **Commentaires :** Ajout de commentaires sur les fiches articles et affichage des commentaires publiés.
+- **Espace membre (`/register`, `/login`, `/profile`, `/logout`) :** Inscription, connexion, modification de l'email/mot de passe et suppression du compte.
+- **Administration (`/admin/users`, `/admin/articles`, `/admin/comments`) :** Gestion des utilisateurs/rôles, gestion des articles et modération (publication/dépublication/suppression) des commentaires.
+
+## Fonctionnalités bonus
+
+- **Recherche d'articles :** Barre de recherche dans la navbar filtrant les articles publiés par titre ou contenu via `QueryBuilder`.
+- **Catégories (`/admin/categories`) :** Entité `Category` liée aux articles (`ManyToOne`), CRUD complet réservé à `ROLE_ARTICLE_ADMIN` et sélection dans le formulaire d'article.
+- **Illustrations d'articles :** Upload d'image (validation format/taille, renommage sécurisé dans `public/uploads/articles/`) avec affichage sur l'accueil, la liste et la fiche détail.
+

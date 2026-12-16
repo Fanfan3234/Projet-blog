@@ -1,0 +1,60 @@
+{% extends 'home.html.twig' %}
+
+{% block title %}Administration - Utilisateurs{% endblock %}
+
+{% block main %}
+    <h1 class="mb-4">Gestion des utilisateurs</h1>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Email</th>
+                    <th>Rôles effectifs</th>
+                    <th>Modifier le rôle</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for membre in membres %}
+                    <tr>
+                        <td>{{ membre.id }}</td>
+                        <td>{{ membre.email }}</td>
+                        <td>
+                            {% for r in membre.roles %}
+                                <span class="badge bg-info text-dark">{{ r }}</span>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% if 'ROLE_SUPER_ADMIN' not in membre.roles %}
+                                <form method="post" action="{{ path('bo_utilisateur_role', {id: membre.id}) }}" class="d-flex gap-2">
+                                    <select name="role_attribue" class="form-select form-select-sm">
+                                        <option value="ROLE_USER" {{ membre.roles|length == 1 ? 'selected' : '' }}>Utilisateur standard</option>
+                                        <option value="ROLE_ARTICLE_ADMIN" {{ 'ROLE_ARTICLE_ADMIN' in membre.roles and 'ROLE_ADMIN' not in membre.roles ? 'selected' : '' }}>Admin Articles</option>
+                                        <option value="ROLE_COMM_ADMIN" {{ 'ROLE_COMM_ADMIN' in membre.roles and 'ROLE_ADMIN' not in membre.roles ? 'selected' : '' }}>Admin Commentaires</option>
+                                        <option value="ROLE_ADMIN" {{ 'ROLE_ADMIN' in membre.roles ? 'selected' : '' }}>Admin Global</option>
+                                    </select>
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('role_membre_' ~ membre.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-primary">Valider</button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted fst-italic">Protégé</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if 'ROLE_SUPER_ADMIN' not in membre.roles %}
+                                <form method="post"
+                                      action="{{ path('bo_utilisateur_suppr', {id: membre.id}) }}"
+                                      onsubmit="return confirm('Supprimer définitivement ce compte ?');">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('suppr_membre_' ~ membre.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'home.html.twig' %}
+
+{% block title %}{{ article.titre }}{% endblock %}
+
+{% block main %}
+    <article>
+        <h1 class="mb-3">{{ article.titre }}</h1>
+        {% if article.category %}
+            <span class="badge bg-info text-dark mb-2">{{ article.category.nom }}</span>
+        {% endif %}
+        <p class="text-muted">Publié le {{ article.date|date('d/m/Y H:i') }}</p>
+        <div class="mt-4">
+            {% if article.image %}
+                <img src="{{ asset('uploads/articles/' ~ article.image) }}"
+                    class="img-fluid rounded mb-4 shadow-sm"
+                    alt="{{ article.titre }}"
+                    style="max-height: 200px; object-fit: cover;">
+            {% endif %}
+           
+        </div>
+        <div class="mt-4">
+             {{ article.texte|nl2br }}
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <a href="{{ path('article_edit', {id: article.id}) }}" class="btn btn-warning">{{ ux_icon('bi:pencil', {class: 'me-1'}) }} Modifier</a>
+            {% if is_granted('ROLE_ARTICLE_ADMIN') %}
+                <form method="post"
+                    action="{{ path('article_delete', {id: article.id}) }}"
+                    onsubmit="return confirm('Supprimer cet article ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ article.id) }}">
+                    <button class="btn btn-danger">Supprimer</button>
+                </form>
+            {% endif %}
+
+
+        </div>
+        <a href="{{ path('article_list') }}" class="btn btn-outline-secondary mt-4">Retour à la liste</a>
+
+    </article>
+    <hr class="my-5">
+
+    <section class="mb-5">
+        <h3 class="mb-3">Commentaires</h3>
+
+        {% set hasPublishedComments = false %}
+        {% for commentaire in article.commentaires %}
+            {% if commentaire.publie %}
+                {% set hasPublishedComments = true %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            Par <strong>{{ commentaire.auteur }}</strong> le {{ commentaire.date|date('d/m/Y à H:i') }}
+                        </h6>
+                        <p class="card-text mb-0">{{ commentaire.contenu|nl2br }}</p>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        {% if not hasPublishedComments %}
+            <p class="text-muted">Aucun commentaire publié pour cet article.</p>
+        {% endif %}
+
+        <h4 class="mt-4">Ajouter un commentaire</h4>
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <button type="submit" class="btn btn-primary mt-2">Publier le commentaire</button>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}
+

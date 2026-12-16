@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Controller;
+
+use App\Repository\ArticleRepository;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+final class HomeController extends AbstractController
+{
+    #[Route('/', name: 'app_home')]
+    #[Route('/home', name: 'app_home_alias')]
+    public function index(ArticleRepository $articleRepo): Response
+    {
+        $derniersArticles = $articleRepo->findBy(
+            ['publie' => true],
+            ['date' => 'DESC'],
+            3
+        );
+
+        return $this->render('home/index.html.twig', [
+            'derniersArticles' => $derniersArticles,
+        ]);
+    }
+
+    #[Route('/about', name: 'app_about')]
+    public function about(): Response
+    {
+        return $this->render('home/about.html.twig');
+    }
+}
